@@ -29,23 +29,17 @@ npm run demo
 
 ## Project info
 
-Aplicação educacional para demonstrar conceitos de Domain-Driven Design, eventos de domínio e boas práticas em React/JavaScript.
-
-## How can I edit this code?
-
-There are several ways of editing your application.
+Aplicação  para demonstrar conceitos de Domain-Driven Design, eventos de domínio e boas práticas em React/JavaScript.
 
 ### Pré-requisitos
 
 - Node.js e npm — recomendação: instalar com nvm.
 
-**Use your preferred IDE**
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will be reflected in your repository.
 
 Instale com nvm: https://github.com/nvm-sh/nvm#installing-and-updating
 
-Follow these steps:
+siga os passos:
 
 ```sh
 # Step 1: Clone the repository using the project's Git URL.
@@ -61,34 +55,4 @@ npm i
 npm run dev
 ```
 
-**Editar arquivos diretamente no GitHub**
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Usar GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## Como executar em produção
-
-Você pode fazer o build e servir os arquivos estáticos com qualquer servidor de sua preferência.
-
-## Domínio personalizado
-
-Configure o domínio diretamente no provedor e aponte para sua hospedagem/CDN.

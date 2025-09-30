@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -60,9 +60,9 @@ export const EventsPanel = ({ events }) => {
           <Activity className="h-5 w-5" />
           Eventos de Domínio
         </CardTitle>
-        <CardDescription>
+        <p className="text-sm text-muted-foreground">
           Histórico em tempo real dos eventos disparados pela entidade Category
-        </CardDescription>
+        </p>
       </CardHeader>
       
       <CardContent>

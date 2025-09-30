@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Category } from '@/domain/category';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -17,15 +17,30 @@ export const CategoryManager = ({ onEventsUpdate }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [allEvents, setAllEvents] = useState([]);
   const { toast } = useToast();
+  const ENABLE_TOASTS = false;
+  const safeToast = (options) => {
+    // agenda para o próximo tick para evitar interferir no ciclo de commit do React
+    if (!ENABLE_TOASTS) return;
+    setTimeout(() => {
+      try {
+        toast(options);
+      } catch (_) {
+        // ignora erros de UI de toast
+      }
+    }, 0);
+  };
 
   const updateEvents = (newEvents) => {
-    setAllEvents(prev => [...prev, ...newEvents]);
-    onEventsUpdate([...allEvents, ...newEvents]);
+    setAllEvents((previousEvents) => [...previousEvents, ...newEvents]);
   };
+
+  useEffect(() => {
+    onEventsUpdate(allEvents);
+  }, [allEvents, onEventsUpdate]);
 
   const handleCreateCategory = () => {
     if (!formData.name.trim()) {
-      toast({
+      safeToast({
         title: "Erro de Validação",
         description: "Nome da categoria é obrigatório.",
         variant: "destructive",
@@ -39,13 +54,13 @@ export const CategoryManager = ({ onEventsUpdate }) => {
       updateEvents([...category.getEvents()]);
       
       setFormData({ name: '', description: '' });
-      toast({
+      safeToast({
         title: "Categoria Criada!",
         description: `Categoria "${category.name}" foi criada com sucesso.`,
         variant: "default",
       });
     } catch (error) {
-      toast({
+      safeToast({
         title: "Erro",
         description: error.message || "Erro desconhecido",
         variant: "destructive",
@@ -55,7 +70,7 @@ export const CategoryManager = ({ onEventsUpdate }) => {
 
   const handleUpdateCategory = () => {
     if (!selectedCategory || !formData.name.trim()) {
-      toast({
+      safeToast({
         title: "Erro de Validação",
         description: "Nome da categoria é obrigatório.",
         variant: "destructive",
@@ -75,13 +90,13 @@ export const CategoryManager = ({ onEventsUpdate }) => {
       setSelectedCategory(null);
       setFormData({ name: '', description: '' });
       
-      toast({
+      safeToast({
         title: "Categoria Atualizada!",
         description: `Categoria foi atualizada com sucesso.`,
         variant: "default",
       });
     } catch (error) {
-      toast({
+      safeToast({
         title: "Erro",
         description: error.message || "Erro desconhecido",
         variant: "destructive",
@@ -99,7 +114,7 @@ export const CategoryManager = ({ onEventsUpdate }) => {
     updateEvents([...category.getEvents()]);
     setCategories(prev => [...prev]);
     
-    toast({
+    safeToast({
       title: category.isActive ? "Categoria Ativada" : "Categoria Desativada",
       description: `Categoria "${category.name}" foi ${category.isActive ? 'ativada' : 'desativada'}.`,
       variant: "default",
@@ -122,7 +137,7 @@ export const CategoryManager = ({ onEventsUpdate }) => {
     a.click();
     URL.revokeObjectURL(url);
     
-    toast({
+    safeToast({
       title: "Exportação Concluída",
       description: "Dados das categorias exportados para JSON.",
       variant: "default",
@@ -140,13 +155,13 @@ export const CategoryManager = ({ onEventsUpdate }) => {
         const importedCategories = data.map((item) => Category.fromDict(item));
         setCategories(prev => [...prev, ...importedCategories]);
         
-        toast({
+        safeToast({
           title: "Importação Concluída",
           description: `${importedCategories.length} categorias importadas com sucesso.`,
           variant: "default",
         });
       } catch (error) {
-        toast({
+        safeToast({
           title: "Erro na Importação",
           description: "Arquivo JSON inválido.",
           variant: "destructive",
@@ -160,18 +175,18 @@ export const CategoryManager = ({ onEventsUpdate }) => {
     <div className="space-y-6">
       {/* Form Section */}
       <Card className="shadow-medium">
-        <CardHeader>
+        <div className="flex flex-col gap-1.5 p-6">
           <CardTitle className="flex items-center gap-2">
             {isEditing ? <Edit2 className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
             {isEditing ? 'Editar Categoria' : 'Nova Categoria'}
           </CardTitle>
-          <CardDescription>
+          <p className="text-sm text-muted-foreground">
             {isEditing 
               ? 'Modifique os dados da categoria selecionada' 
               : 'Crie uma nova categoria para demonstrar os eventos de domínio'
             }
-          </CardDescription>
-        </CardHeader>
+          </p>
+        </div>
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Nome *</Label>
@@ -222,13 +237,12 @@ export const CategoryManager = ({ onEventsUpdate }) => {
 
       {/* Categories List */}
       <Card className="shadow-medium">
-        <CardHeader>
-          <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between p-6">
             <div>
               <CardTitle>Categorias Criadas</CardTitle>
-              <CardDescription>
+              <p className="text-sm text-muted-foreground">
                 {categories.length} categoria{categories.length !== 1 ? 's' : ''} no sistema
-              </CardDescription>
+              </p>
             </div>
             
             <div className="flex gap-2">
@@ -256,10 +270,15 @@ export const CategoryManager = ({ onEventsUpdate }) => {
               </div>
             </div>
           </div>
-        </CardHeader>
         
-        {categories.length > 0 && (
-          <CardContent>
+        <CardContent>
+          {categories.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Plus className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <p>Nenhuma categoria criada ainda.</p>
+              <p className="text-sm">Crie sua primeira categoria acima!</p>
+            </div>
+          ) : (
             <div className="space-y-4">
               {categories.map((category) => (
                 <div key={category.id} className="p-4 border rounded-lg bg-gradient-card">
@@ -271,18 +290,15 @@ export const CategoryManager = ({ onEventsUpdate }) => {
                           {category.isActive ? 'Ativo' : 'Inativo'}
                         </Badge>
                       </div>
-                      
                       {category.description && (
                         <p className="text-muted-foreground text-sm">{category.description}</p>
                       )}
-                      
                       <div className="text-xs text-muted-foreground">
                         <span>ID: {category.id.slice(0, 8)}...</span>
                         <Separator orientation="vertical" className="mx-2 h-3" />
                         <span>Criado: {category.createdAt.toLocaleString()}</span>
                       </div>
                     </div>
-                    
                     <div className="flex gap-1">
                       <Button
                         onClick={() => handleEditCategory(category)}
@@ -291,7 +307,6 @@ export const CategoryManager = ({ onEventsUpdate }) => {
                       >
                         <Edit2 className="h-4 w-4" />
                       </Button>
-                      
                       <Button
                         onClick={() => handleToggleActive(category)}
                         variant={category.isActive ? "warning" : "success"}
@@ -307,18 +322,8 @@ export const CategoryManager = ({ onEventsUpdate }) => {
                 </div>
               ))}
             </div>
-          </CardContent>
-        )}
-        
-        {categories.length === 0 && (
-          <CardContent>
-            <div className="text-center py-8 text-muted-foreground">
-              <Plus className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Nenhuma categoria criada ainda.</p>
-              <p className="text-sm">Crie sua primeira categoria acima!</p>
-            </div>
-          </CardContent>
-        )}
+          )}
+        </CardContent>
       </Card>
     </div>
   );

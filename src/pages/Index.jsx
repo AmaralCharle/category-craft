@@ -37,7 +37,7 @@ const Index = () => {
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="practice" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8">
+          <TabsList className="w-full mb-12 max-w-2xl mx-auto flex flex-wrap justify-center gap-3 h-auto">
             <TabsTrigger value="practice" className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
               Prática DDD
@@ -53,10 +53,10 @@ const Index = () => {
           </TabsList>
 
           <TabsContent value="practice">
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-semibold mb-2">Gestão de Categorias</h2>
-                <p className="text-muted-foreground">
+            <div className="space-y-8">
+              <div className="text-center mb-10">
+                <h2 className="text-2xl font-semibold mb-3">Gestão de Categorias</h2>
+                <p className="text-muted-foreground leading-relaxed">
                   Interaja com a entidade Category e observe os eventos de domínio sendo disparados
                 </p>
               </div>
